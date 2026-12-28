@@ -89,8 +89,13 @@ if (MSVC)
 	# Dart 3.11+ uses __VA_OPT__, which needs the conforming preprocessor.
 	# /utf-8 lets MSVC read the UTF-8 sources correctly on non-UTF-8 code pages (e.g. GBK).
 	set(cc_opts
-		/Oy /GR- /EHs-c- /Zc:preprocessor /utf-8
+		/Oy /GR- /EHs-c- /utf-8
 	)
+	# Dart <= 3.10's FATAL(format, ...) requires the traditional MSVC
+	# preprocessor when UNREACHABLE() is called without trailing arguments.
+	if (NOT DART_VERSION VERSION_LESS "3.11")
+		list(APPEND cc_opts /Zc:preprocessor)
+	endif()
 else()
 	set(cc_opts
 		-O3 -fno-ident -fdata-sections -ffunction-sections

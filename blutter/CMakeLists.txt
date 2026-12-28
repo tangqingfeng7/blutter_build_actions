@@ -117,7 +117,11 @@ if (MSVC)
 	#set(cc_opts /Oy /GR- /EHs-c-)
 	# Dart 3.11+ headers use __VA_OPT__, which needs the conforming preprocessor,
 	# and the Dart sources are UTF-8.
-	set(msvc_dart_flags /Zc:preprocessor /utf-8)
+	set(msvc_dart_flags /utf-8)
+	string(REGEX MATCH "dartvm([0-9]+)\\.([0-9]+)\\." _dart_version_match "${DARTLIB}")
+	if (CMAKE_MATCH_1 GREATER 3 OR (CMAKE_MATCH_1 EQUAL 3 AND CMAKE_MATCH_2 GREATER_EQUAL 11))
+		list(APPEND msvc_dart_flags /Zc:preprocessor)
+	endif()
 	if (CMAKE_GENERATOR MATCHES "Visual Studio")
 		# use SEMIDBG for enabling ASSERT macro while linking against release build of Dart VM
 		set(cc_opts /GR- /MD /D SEMIDBG ${msvc_dart_flags})
